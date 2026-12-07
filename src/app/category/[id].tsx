@@ -75,6 +75,28 @@ export default function CategoryDetailScreen() {
             <ProductCard product={item} onAdd={handleAddProduct} />
           </View>
         )}
+        ListEmptyComponent={
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>No items in this aisle yet</Text>
+            <Text style={styles.emptyText}>
+              {category.name} currently has zero products stocked. Check back
+              soon or browse other campus categories.
+            </Text>
+            <Pressable
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel="Browse other categories"
+              style={({ pressed }) => [
+                styles.backButton,
+                pressed && styles.backButtonPressed,
+              ]}
+            >
+              <Text style={styles.backButtonText}>
+                Browse Other Categories
+              </Text>
+            </Pressable>
+          </View>
+        }
       />
     </SafeAreaView>
   );
@@ -123,6 +145,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#475569',
     marginTop: 2,
+  },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#0F172A',
+    textAlign: 'center',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#475569',
+    textAlign: 'center',
+    lineHeight: 20,
   },
   notFoundContainer: {
     flex: 1,
