@@ -1,12 +1,29 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ProductCard } from '../../components/ProductCard';
 import { CATEGORIES } from '../../data/categories';
+import { PRODUCTS, Product } from '../../data/products';
 
 export default function CategoryDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const category = CATEGORIES.find((item) => item.id === id);
+  const categoryProducts = PRODUCTS.filter((product) => product.categoryId === id);
+
+  const handleAddProduct = (product: Product) => {
+    Alert.alert(
+      'Cart Coming Soon',
+      `${product.name} (₹${product.price}) — cart is coming soon.`,
+    );
+  };
 
   if (!category) {
     return (
@@ -36,13 +53,29 @@ export default function CategoryDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-      <View style={styles.container}>
-        <View style={styles.card}>
-          <Text style={styles.categoryLabel}>Selected Category</Text>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.headerCard}>
+          <Text style={styles.categoryLabel}>Campus Aisle</Text>
           <Text style={styles.categoryTitle}>{category.name}</Text>
-          <Text style={styles.placeholderText}>Products coming next</Text>
+          <Text style={styles.itemCount}>
+            {categoryProducts.length}{' '}
+            {categoryProducts.length === 1 ? 'item' : 'items'} available
+          </Text>
         </View>
-      </View>
+
+        <View style={styles.productList}>
+          {categoryProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAdd={handleAddProduct}
+            />
+          ))}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -52,17 +85,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F4F6FA',
   },
-  container: {
-    flex: 1,
+  scrollContent: {
+    flexGrow: 1,
     padding: 16,
+    gap: 16,
   },
-  card: {
+  headerCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    padding: 20,
+    padding: 18,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    gap: 8,
+    gap: 4,
   },
   categoryLabel: {
     fontSize: 12,
@@ -76,10 +110,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#0F172A',
   },
-  placeholderText: {
-    fontSize: 15,
+  itemCount: {
+    fontSize: 14,
     color: '#475569',
-    marginTop: 4,
+    marginTop: 2,
+  },
+  productList: {
+    gap: 12,
   },
   notFoundContainer: {
     flex: 1,
