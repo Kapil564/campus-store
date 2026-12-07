@@ -1,8 +1,8 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Alert,
+  FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -53,29 +53,29 @@ export default function CategoryDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
+      <FlatList
+        data={categoryProducts}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.columnWrapper}
+        contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.headerCard}>
-          <Text style={styles.categoryLabel}>Campus Aisle</Text>
-          <Text style={styles.categoryTitle}>{category.name}</Text>
-          <Text style={styles.itemCount}>
-            {categoryProducts.length}{' '}
-            {categoryProducts.length === 1 ? 'item' : 'items'} available
-          </Text>
-        </View>
-
-        <View style={styles.productList}>
-          {categoryProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAdd={handleAddProduct}
-            />
-          ))}
-        </View>
-      </ScrollView>
+        ListHeaderComponent={
+          <View style={styles.headerCard}>
+            <Text style={styles.categoryLabel}>Campus Aisle</Text>
+            <Text style={styles.categoryTitle}>{category.name}</Text>
+            <Text style={styles.itemCount}>
+              {categoryProducts.length}{' '}
+              {categoryProducts.length === 1 ? 'item' : 'items'} available
+            </Text>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <View style={styles.gridItem}>
+            <ProductCard product={item} onAdd={handleAddProduct} />
+          </View>
+        )}
+      />
     </SafeAreaView>
   );
 }
@@ -85,10 +85,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F4F6FA',
   },
-  scrollContent: {
+  listContent: {
     flexGrow: 1,
     padding: 16,
-    gap: 16,
+    gap: 12,
+  },
+  columnWrapper: {
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  gridItem: {
+    flex: 1,
+    maxWidth: '48.5%',
   },
   headerCard: {
     backgroundColor: '#FFFFFF',
@@ -97,6 +105,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     gap: 4,
+    marginBottom: 4,
   },
   categoryLabel: {
     fontSize: 12,
@@ -114,9 +123,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#475569',
     marginTop: 2,
-  },
-  productList: {
-    gap: 12,
   },
   notFoundContainer: {
     flex: 1,
