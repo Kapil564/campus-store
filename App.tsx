@@ -1,8 +1,29 @@
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { CategoryCard } from './src/components/CategoryCard';
+import { CATEGORIES, Category } from './src/data/categories';
 
 export default function App() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(
+      category.name,
+      `Selected "${category.name}". Category browsing opens in the next milestone.`,
+    );
+  };
+
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.safeArea}>
@@ -32,13 +53,35 @@ export default function App() {
 
           <View style={styles.searchSection}>
             <Text style={styles.searchLabel}>Quick Search</Text>
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search stationery, snacks, bottles, study gear..."
-              placeholderTextColor="#64748B"
-              returnKeyType="search"
-              accessibilityLabel="Search campus essentials"
-            />
+            <View style={styles.searchInputRow}>
+              <TextInput
+                style={styles.searchInput}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Search stationery, snacks, bottles, study gear..."
+                placeholderTextColor="#64748B"
+                returnKeyType="search"
+                accessibilityLabel="Search campus essentials"
+              />
+              {searchQuery.length > 0 && (
+                <Pressable
+                  onPress={() => setSearchQuery('')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search query"
+                  style={({ pressed }) => [
+                    styles.clearButton,
+                    pressed && styles.clearButtonPressed,
+                  ]}
+                >
+                  <Text style={styles.clearButtonText}>Clear</Text>
+                </Pressable>
+              )}
+            </View>
+            {trimmedQuery.length > 0 && (
+              <Text style={styles.searchPreview}>
+                Searching for: {trimmedQuery}
+              </Text>
+            )}
           </View>
 
           <View style={styles.categorySection}>
@@ -48,6 +91,15 @@ export default function App() {
               notebooks and desk stationery to quick study snacks, reusable
               water bottles, study gear, and dorm room staples.
             </Text>
+            <View style={styles.categoryGrid}>
+              {CATEGORIES.map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  onPress={handleCategoryPress}
+                />
+              ))}
+            </View>
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -137,7 +189,13 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
+  searchInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   searchInput: {
+    flex: 1,
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderColor: '#CBD5E1',
@@ -147,13 +205,33 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#0F172A',
   },
+  clearButton: {
+    backgroundColor: '#E2E8F0',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+  },
+  clearButtonPressed: {
+    opacity: 0.75,
+  },
+  clearButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1E293B',
+  },
+  searchPreview: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#1B365D',
+    marginTop: 2,
+  },
   categorySection: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     padding: 20,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    gap: 10,
+    gap: 12,
   },
   sectionTitle: {
     fontSize: 20,
@@ -164,5 +242,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#475569',
     lineHeight: 22,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 12,
+    marginTop: 4,
   },
 });
